@@ -305,8 +305,9 @@ function newGame(layoutIdx, level) {
   build(); save(); hideOv();
   if (titleHidden()) banner();
 }
-// alternate the two play tunes game by game, so the same song doesn't repeat every time
-function nextBgm() { return S && S.bgm === 'play1' ? 'play2' : 'play1'; }
+// v1.6.3: rotate the four play songs game by game (play1 → play2 → play3 → play4 → play1 …), never the same twice in a row
+const PLAY_BGM = ['play1', 'play2', 'play3', 'play4'];
+function nextBgm() { const i = S ? PLAY_BGM.indexOf(S.bgm) : -1; return PLAY_BGM[(i + 1) % PLAY_BGM.length]; }
 function restartSame() {
   S.faces = S.initFaces.slice(); S.alive = S.tiles.map(() => true); S.hist = []; S.time = 0; S.done = false; S.aid = { h: 0, u: 0, s: 0, m: 0, k: 0 };
   S.held = Array.from({ length: SLOTS }, () => []); S.magnet = MAGNETS;
@@ -597,8 +598,8 @@ function unlockAudio() {
   } catch (e) {}
 }
 // every gesture: (re)unlock if the context isn't running (first tap, after background, iOS "interrupted"), keep the iOS session alive
-['touchend', 'pointerdown', 'keydown', 'click'].forEach(t => document.addEventListener(t, () => { appHidden = false; if (!AC || AC.state !== 'running') { unlockAudio(); bgmTick(); setTimeout(bgmTick, 0); } else if (IOS_REAL && !navigator.audioSession && !iosElFailed && (!iosEl || iosEl.paused)) iosSession(); }, { passive: true, capture: true }));
-/* ---------------- BGM (old-jazz, synthesized by the music engine) ---------------- */
+['touchend', 'pointerdown', 'keydown', 'click'].forEach(t => document.addEventListener(t, () => { appHidden = false; try { if (MUS && MUS.unlock && opts.bgm !== false) MUS.unlock(); } catch (e) {} if (!AC || AC.state !== 'running') { unlockAudio(); bgmTick(); setTimeout(bgmTick, 0); } else if (IOS_REAL && !navigator.audioSession && !iosElFailed && (!iosEl || iosEl.paused)) iosSession(); }, { passive: true, capture: true }));
+/* ---------------- BGM (old-jazz songs: audio/*.mp3 played by music.js) ---------------- */
 const MUS = window.IrukaMusic || null;
 let bgmClearDone = null; // the game whose clear jingle has finished
 // v1.6.2: the Android app tells us when it really goes to the background (appPause/appResume from MainActivity).
@@ -611,7 +612,7 @@ function bgmWanted() {
   if (!S || !$('ovPause').hidden) return null;
   if (!$('ovTitle').hidden) return 'title';
   if (S.done) return bgmClearDone === S ? 'title' : 'clear';
-  return S.bgm || (S.layout % 2 ? 'play2' : 'play1');
+  return PLAY_BGM.indexOf(S.bgm) >= 0 ? S.bgm : (S.layout % 2 ? 'play2' : 'play1');
 }
 function bgmTick() {
   if (!MUS) return;
@@ -637,7 +638,7 @@ function audioDiag() {
   let ov = document.getElementById('ovDiag');
   if (!ov) { ov = document.createElement('div'); ov.id = 'ovDiag'; ov.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:rgba(10,20,40,.93);color:#fff;font:12px/1.5 monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-all'; ov.onclick = () => ov.remove(); document.body.appendChild(ov); }
   const lines = ['診断情報 (タップで閉じる)', 'v' + VERSION + (IN_APP ? ' アプリ版' : ' WEB版'), 'music.js: ' + (MUS ? 'OK' : 'なし'), 'AudioContext: ' + (AC ? AC.state + ' ' + AC.sampleRate + 'Hz t=' + AC.currentTime.toFixed(1) : '未作成'),
-    'BGM設定: ' + (opts.bgm !== false ? 'ON' : 'OFF') + ' 音量 ' + Math.round((typeof opts.bgmVol === 'number' ? opts.bgmVol : .5) * 100), '再生中: ' + (MUS && MUS.current || '-') + ' / 予定: ' + (bgmWanted() || '-'),
+    'BGM設定: ' + (opts.bgm !== false ? 'ON' : 'OFF') + ' 音量 ' + Math.round((typeof opts.bgmVol === 'number' ? opts.bgmVol : .5) * 100), '再生中: ' + (MUS && MUS.current || '-') + ' / 予定: ' + (bgmWanted() || '-'), MUS && MUS.info ? 'audio: ' + JSON.stringify(MUS.info()) : '',
     'hidden: doc=' + document.hidden + ' app=' + appHidden, bgmErr ? 'err: ' + bgmErr : '', navigator.userAgent];
   ov.textContent = lines.filter(Boolean).join('\n');
 }
@@ -825,7 +826,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------------- start ---------------- */
-const VERSION = '1.6.2';
+const VERSION = '1.6.3';
 (() => { const v = document.getElementById('tVer'); if (v) v.textContent = `v${VERSION}・${location.protocol === 'file:' ? 'アプリ版' : 'WEB版'}${MUS ? '・BGMあり' : ''}`; })();
 loadOpts();
 let saved = null;
@@ -838,5 +839,5 @@ requestAnimationFrame(() => {
 });
 
 // test hook (used by automated tests; harmless for players)
-window.__shanghai = { version: VERSION, appPause, appResume, audioDiag, get bgm() { return MUS ? MUS.current : 'none'; }, bgmTick, get audioState() { return AC ? AC.state : "none"; }, get iosAudio() { return { ios: IOS, session: navigator.audioSession ? navigator.audioSession.type : null, el: iosEl ? (iosEl.paused ? 'paused' : 'playing') : null }; }, pause, resume, setZoom, toggleZoom, get tileW() { return layout.W; }, get fitW() { return layout.fit; }, tapSlot, park, magnet, banner, get selSlot() { return selSlot; }, get sel() { return sel; }, SLOTS, pal, showTitle, shanghaiIQ, loadRank, showRanking, get S() { return S; }, get lastOrder() { return lastOrder; }, opts, group, faceSVG, save, LAYOUTS, movePairs, tap, newGame, shuffleRemaining, undo, isFreeAt: i => isFree(NB, S.alive, i) };
+window.__shanghai = { version: VERSION, appPause, appResume, audioDiag, get bgm() { return MUS ? MUS.current : 'none'; }, get bgmInfo() { return MUS && MUS.info ? MUS.info() : null; }, get bgmWanted() { return bgmWanted(); }, bgmTick, get audioState() { return AC ? AC.state : "none"; }, get iosAudio() { return { ios: IOS, session: navigator.audioSession ? navigator.audioSession.type : null, el: iosEl ? (iosEl.paused ? 'paused' : 'playing') : null }; }, pause, resume, setZoom, toggleZoom, get tileW() { return layout.W; }, get fitW() { return layout.fit; }, tapSlot, park, magnet, banner, get selSlot() { return selSlot; }, get sel() { return sel; }, SLOTS, pal, showTitle, shanghaiIQ, loadRank, showRanking, get S() { return S; }, get lastOrder() { return lastOrder; }, opts, group, faceSVG, save, LAYOUTS, movePairs, tap, newGame, shuffleRemaining, undo, isFreeAt: i => isFree(NB, S.alive, i) };
 })();

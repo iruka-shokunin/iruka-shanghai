@@ -2,7 +2,7 @@
 
 広告なし・登録なしで遊べる麻雀ソリティア（上海）です。ブラウザだけで動き、一度開けばオフラインでも遊べます。
 
-▶ **遊ぶ：** https://o52dagaya-maker.github.io/iruka-shanghai/
+▶ **遊ぶ：** https://iruka-shokunin.github.io/iruka-shanghai/
 
 ## iPhone でアプリのように使う
 1. 上のURLを **Safari** で開く
@@ -16,7 +16,7 @@ Android は Chrome で開いて「ホーム画面に追加」（またはイン�
 - スロット（4つ）に牌を置いておける／磁石／ヒント／もどす／まぜる
 - 🔍 拡大（牌が小さい盤は自動で拡大、指でなぞって移動）
 - ⏸ 一時停止（タイマー停止・盤面を隠す、バックグラウンドで自動停止）
-- 🎷 BGM は 1940 年代ジャズラウンジ風のオリジナル 4 曲（ブラウザ内で合成、音声ファイルなし）。iPhone のマナーモードでも鳴ります。メニューで ON/OFF・音量（v1.6.2: Androidアプリ版でBGMが止まったままになる問題を修正。バージョン表示を5回タップで診断情報）
+- 🎷 BGM は作者が Suno で作った 1940 年代ジャズラウンジ風の 6 曲（v1.6.3〜、audio/ の MP3）。タイトル＝Coffee House Afternoon、対局中は1局ごとに Smoky Piano Corner → Velvet Vibraphone → Gentle Guitar Swing → Rainy Window Ballad の順、クリア後＝Dawn After the Show（1回だけ流れてタイトル曲へ）。メニューで ON/OFF・音量。一度開けばオフラインでも鳴ります。バージョン表示を5回タップで診断情報
 - 上海IQ と自分ランキング（記録はこの端末の中だけ）
 
 ## プライバシー
