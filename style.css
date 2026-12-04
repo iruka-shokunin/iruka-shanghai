@@ -192,3 +192,23 @@ table.rank tr.me td{background:#fff1a8;font-weight:800}
 
 /* version line on the title (helps spot an old cached copy) */
 .title .ver { margin: 10px 0 0; font-size: 12px; opacity: .6; letter-spacing: .02em; }
+
+/* title: copy the web address, and a link back to the profile homepage */
+.title .share-box { margin-top: 2px; }
+.title .share-url {
+  margin: 4px 0 2px; padding: 7px 8px; border-radius: 10px;
+  background: rgba(11, 90, 143, .08); border: 1px dashed rgba(11, 90, 143, .4);
+  font-size: 13px; line-height: 1.45; font-weight: 700; color: #0b5a8f; letter-spacing: 0;
+  word-break: break-all; overflow-wrap: anywhere;
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; cursor: text;
+}
+.title .share-box .big { min-height: 48px; margin: 6px 0 4px; font-size: 18px; }
+.title #tCopy.done { color: #146c36; background: #e5f6ea; box-shadow: 0 4px 0 #8fbf9e; }
+.title .share-hint { margin: 0 2px 2px; font-size: 12.5px; line-height: 1.45; color: #444; font-weight: 600; }
+.title .share-hint span + span { display: block; }
+@media (min-width: 520px) { .title .share-hint span + span { display: inline; } }
+a.home-back {
+  display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center;
+  min-height: 48px; margin: 8px 0 0; font-size: 18px;
+}
+.overlay.title .panel { overflow-x: hidden; overflow-y: auto; }

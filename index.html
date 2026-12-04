@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=1.6.3">
+<link rel="stylesheet" href="style.css?v=1.6.4">
 </head>
 <body>
 <div id="app">
@@ -46,6 +46,12 @@
       <p class="subtitle">〜通信工事するイルカ〜</p>
       <p class="tagline">ペアをつないで盤面を「開通」させよう。<br>広告なし・電波がなくても遊べます。</p>
       <button class="big" id="tStart">はじめる</button>
+      <div class="share-box">
+        <p class="share-url" id="tUrl">https://iruka-shokunin.github.io/iruka-shanghai/</p>
+        <button type="button" class="big ghost" id="tCopy">アドレスをコピー</button>
+        <p class="share-hint"><span>Safariで開いて、共有ボタンから</span><span>ホーム画面に追加できます</span></p>
+      </div>
+      <a class="big ghost home-back" id="tHome" href="https://iruka-shokunin.github.io/">ホームページにもどる</a>
       <p class="ver" id="tVer"></p>
     </div>
   </div>
@@ -92,8 +98,8 @@
     </div>
   </div>
 </div>
-<script src="music.js?v=1.6.3"></script>
-<script src="game.js?v=1.6.3"></script>
+<script src="music.js?v=1.6.4"></script>
+<script src="game.js?v=1.6.4"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   // always check for a new version (bypassing the HTTP cache) and switch to it as soon as it is installed

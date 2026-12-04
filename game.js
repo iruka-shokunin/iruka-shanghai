@@ -826,8 +826,34 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------------- start ---------------- */
-const VERSION = '1.6.3';
-(() => { const v = document.getElementById('tVer'); if (v) v.textContent = `v${VERSION}・${location.protocol === 'file:' ? 'アプリ版' : 'WEB版'}${MUS ? '・BGMあり' : ''}`; })();
+const VERSION = '1.6.4';
+const WEB_URL = 'https://iruka-shokunin.github.io/iruka-shanghai/';
+(() => {
+  const v = document.getElementById('tVer'); if (v) v.textContent = `v${VERSION}・${location.protocol === 'file:' ? 'アプリ版' : 'WEB版'}${MUS ? '・BGMあり' : ''}`;
+  const copyBtn = document.getElementById('tCopy'); if (!copyBtn) return;
+  const copyLabel = 'アドレスをコピー'; let copyTimer = 0;
+  const markCopied = () => {
+    copyBtn.textContent = 'コピーしました'; copyBtn.classList.add('done');
+    clearTimeout(copyTimer); copyTimer = setTimeout(() => { copyBtn.textContent = copyLabel; copyBtn.classList.remove('done'); }, 2200);
+  };
+  const fallbackCopy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = WEB_URL; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, WEB_URL.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  };
+  copyBtn.addEventListener('click', async () => {
+    let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(WEB_URL); ok = true; } } catch (e) { ok = false; }
+    if (!ok) ok = fallbackCopy();
+    if (ok) { markCopied(); return; }
+    const urlEl = document.getElementById('tUrl');
+    if (!urlEl) return;
+    try { const range = document.createRange(); range.selectNodeContents(urlEl); const sel = window.getSelection(); if (sel) { sel.removeAllRanges(); sel.addRange(range); } } catch (e2) {}
+  });
+})();
 loadOpts();
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
